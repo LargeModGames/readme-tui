@@ -150,8 +150,9 @@ pub fn pin_card(svg: &str) -> Option<RepoCard> {
         name: field("header")?,
         description: (!description.is_empty() && description != "No description provided")
             .then_some(description),
-        stars: field("stargazers")?,
-        forks: field("forkcount")?,
+        // The card leaves out a counter that is 0.
+        stars: field("stargazers").unwrap_or_else(|| "0".to_owned()),
+        forks: field("forkcount").unwrap_or_else(|| "0".to_owned()),
         language,
     })
 }
@@ -315,6 +316,9 @@ mod tests {
         );
         assert_eq!(steamie.description, None);
         assert_eq!(steamie.language.unwrap().0, "Rust");
+
+        let mavi = pin_card(&fixture("pin-mavi.svg")).unwrap();
+        assert_eq!((mavi.stars.as_str(), mavi.forks.as_str()), ("3", "0"));
 
         let spotatui = pin_card(&fixture("pin-spotatui.svg")).unwrap();
         assert!(
