@@ -434,12 +434,6 @@ fn spotatui(p: &Profile, area: Rect, buf: &mut Buffer) {
         Span::from("  or  ").fg(MUTED),
         Span::from("winget install spotatui").fg(Color::Green),
     ]));
-    lines.push(Line::from(links(&[
-        "spotatui.com",
-        "Discord",
-        "crates.io",
-        "source",
-    ])));
     Paragraph::new(lines).render(area, buf);
 }
 
@@ -455,7 +449,6 @@ fn mavi(p: &Profile, area: Rect, buf: &mut Buffer) {
              macOS, and Windows.",
         ],
         &["cargo install mavi --locked", "yay -S mavi-bin"],
-        &["crates.io", "AUR", "releases", "source"],
         area,
         buf,
     );
@@ -473,7 +466,6 @@ fn tidewarp(p: &Profile, area: Rect, buf: &mut Buffer) {
              with wgslift.",
         ],
         &["cargo add tidewarp --features gpu"],
-        &["crates.io", "docs.rs", "source"],
         area,
         buf,
     );
@@ -491,18 +483,16 @@ fn wgslift(p: &Profile, area: Rect, buf: &mut Buffer) {
              browser playground translates while you type and validates the WGSL with naga.",
         ],
         &["cargo install wgslift-cli", "cargo add wgslift"],
-        &["playground", "crates.io", "docs.rs", "source"],
         area,
         buf,
     );
 }
 
-/// A repository tab: name and card, the text, then install commands and links.
+/// A repository tab: name and card, the text, then install commands.
 fn project(
     repo: &RepoCard,
     text: &[&'static str],
     install: &[&'static str],
-    names: &[&'static str],
     area: Rect,
     buf: &mut Buffer,
 ) {
@@ -529,7 +519,6 @@ fn project(
         commands.push(Span::from(*command).fg(Color::Green));
     }
     lines.push(Line::from(commands));
-    lines.push(Line::from(links(names)));
     Paragraph::new(lines).render(area, buf);
 }
 
@@ -742,10 +731,6 @@ fn card(repo: &RepoCard, width: usize) -> Vec<Line<'_>> {
         lines.extend(wrap(&[(d, Style::new().fg(MUTED))], width, ""));
     }
     lines
-}
-
-fn links(names: &[&'static str]) -> Span<'static> {
-    Span::from(names.join("  ·  ")).fg(Color::Cyan)
 }
 
 fn dots(items: &[(&'static str, u32)], width: usize) -> Vec<Line<'static>> {
