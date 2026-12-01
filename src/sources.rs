@@ -11,8 +11,9 @@ pub struct Raw {
     pub stats: Option<String>,
     pub top_langs: Option<String>,
     pub pin_spotatui: Option<String>,
-    pub pin_steamie: Option<String>,
-    pub pin_steam_cm_protocol: Option<String>,
+    pub pin_mavi: Option<String>,
+    pub pin_tidewarp: Option<String>,
+    pub pin_wgslift: Option<String>,
     pub followers: Option<String>,
     pub stars: Option<String>,
     pub calendar: Option<String>,
@@ -58,8 +59,9 @@ pub fn assemble(raw: &Raw) -> Profile {
             .and_then(shields)
             .unwrap_or_else(unknown),
         spotatui: pin(&raw.pin_spotatui, "spotatui"),
-        steamie: pin(&raw.pin_steamie, "steamie"),
-        steam_cm_protocol: pin(&raw.pin_steam_cm_protocol, "steam-cm-protocol"),
+        mavi: pin(&raw.pin_mavi, "mavi"),
+        tidewarp: pin(&raw.pin_tidewarp, "tidewarp"),
+        wgslift: pin(&raw.pin_wgslift, "wgslift"),
         stats: raw.stats.as_deref().and_then(stats_card).unwrap_or(Stats {
             stars: unknown(),
             commits: unknown(),
@@ -250,10 +252,7 @@ mod tests {
             ..Raw::default()
         });
         assert_eq!((p.followers.as_str(), p.views.as_str()), ("51", "?"));
-        assert_eq!(
-            (p.stats.rank.as_str(), p.steamie.name.as_str()),
-            ("?", "steamie")
-        );
+        assert_eq!((p.stats.rank.as_str(), p.mavi.name.as_str()), ("?", "mavi"));
         assert!(p.now_playing.is_none() && p.discord.is_none() && p.languages.is_empty());
     }
 

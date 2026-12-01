@@ -25,18 +25,29 @@ const HEAT: [Color; 5] = [
 pub enum Tab {
     WhatIDo,
     Spotatui,
-    Steamie,
+    Mavi,
+    Tidewarp,
+    Wgslift,
     Tech,
 }
 
 impl Tab {
-    pub const ALL: [Tab; 4] = [Tab::WhatIDo, Tab::Spotatui, Tab::Steamie, Tab::Tech];
+    pub const ALL: [Tab; 6] = [
+        Tab::WhatIDo,
+        Tab::Spotatui,
+        Tab::Mavi,
+        Tab::Tidewarp,
+        Tab::Wgslift,
+        Tab::Tech,
+    ];
 
     pub fn title(self) -> &'static str {
         match self {
             Tab::WhatIDo => "What I Do",
             Tab::Spotatui => "spotatui",
-            Tab::Steamie => "steamie",
+            Tab::Mavi => "mavi",
+            Tab::Tidewarp => "tidewarp",
+            Tab::Wgslift => "wgslift",
             Tab::Tech => "Tech I Use",
         }
     }
@@ -45,7 +56,9 @@ impl Tab {
         match self {
             Tab::WhatIDo => "what-i-do",
             Tab::Spotatui => "spotatui",
-            Tab::Steamie => "steamie",
+            Tab::Mavi => "mavi",
+            Tab::Tidewarp => "tidewarp",
+            Tab::Wgslift => "wgslift",
             Tab::Tech => "tech",
         }
     }
@@ -104,8 +117,9 @@ pub struct Profile {
     pub followers: String,
     pub stars: String,
     pub spotatui: RepoCard,
-    pub steamie: RepoCard,
-    pub steam_cm_protocol: RepoCard,
+    pub mavi: RepoCard,
+    pub tidewarp: RepoCard,
+    pub wgslift: RepoCard,
     pub stats: Stats,
     pub languages: Vec<Language>,
     /// Contribution levels 0..=4, one per day, oldest first, starting on a Sunday.
@@ -157,7 +171,9 @@ pub fn draw(profile: &Profile, tab: Tab) -> (Buffer, Rect) {
     match tab {
         Tab::WhatIDo => what_i_do(body, &mut buf),
         Tab::Spotatui => spotatui(profile, body, &mut buf),
-        Tab::Steamie => steamie(profile, body, &mut buf),
+        Tab::Mavi => mavi(profile, body, &mut buf),
+        Tab::Tidewarp => tidewarp(profile, body, &mut buf),
+        Tab::Wgslift => wgslift(profile, body, &mut buf),
         Tab::Tech => tech(body, &mut buf),
     }
 
@@ -427,33 +443,93 @@ fn spotatui(p: &Profile, area: Rect, buf: &mut Buffer) {
     Paragraph::new(lines).render(area, buf);
 }
 
-fn steamie(p: &Profile, area: Rect, buf: &mut Buffer) {
+fn mavi(p: &Profile, area: Rect, buf: &mut Buffer) {
+    project(
+        &p.mavi,
+        &[
+            "mavi listens to whatever your computer plays and renders MilkDrop presets to it, .milk and \
+             MilkDrop 3 .milk2, pixel shaders included, on the GPU through tidewarp. Terminals with the Kitty \
+             or Sixel image protocol get real pixels; every other truecolor terminal gets color blocks.",
+            "Play a folder of presets in a shuffled order, search them by name, hold the one you like, and \
+             turn on the photosensitive mode to slow brightness changes and dim bright peaks. Runs on Linux, \
+             macOS, and Windows.",
+        ],
+        &["cargo install mavi --locked", "yay -S mavi-bin"],
+        &["crates.io", "AUR", "releases", "source"],
+        area,
+        buf,
+    );
+}
+
+fn tidewarp(p: &Profile, area: Rect, buf: &mut Buffer) {
+    project(
+        &p.tidewarp,
+        &[
+            "The engine underneath mavi. Push interleaved f32 audio at any sample rate and render a frame \
+             whenever you need one; the simulation runs at a fixed 60 steps per second whatever your frame \
+             rate, so it fits inside a terminal UI, a GUI, or a web page.",
+            "Without features it renders on the CPU and needs no graphics stack. With the gpu feature it runs \
+             MilkDrop 2 warp and composite shaders through wgpu, translating their HLSL to WGSL at load time \
+             with wgslift.",
+        ],
+        &["cargo add tidewarp --features gpu"],
+        &["crates.io", "docs.rs", "source"],
+        area,
+        buf,
+    );
+}
+
+fn wgslift(p: &Profile, area: Rect, buf: &mut Buffer) {
+    project(
+        &p.wgslift,
+        &[
+            "What lets tidewarp run MilkDrop's pixel shaders on wgpu. Of the 15,895 shaders in a large \
+             MilkDrop preset collection, 15,892 translate to WGSL that both naga and Tint accept, and the 3 \
+             that fail are not valid HLSL. Vertex shaders translate too.",
+            "It follows the Direct3D 9 compiler's rules by default (pow, log, and sqrt take the absolute \
+             value, 0 times infinity is 0) and reflects the uniform buffer, textures, and entry point. The \
+             browser playground translates while you type and validates the WGSL with naga.",
+        ],
+        &["cargo install wgslift-cli", "cargo add wgslift"],
+        &["playground", "crates.io", "docs.rs", "source"],
+        area,
+        buf,
+    );
+}
+
+/// A repository tab: name and card, the text, then install commands and links.
+fn project(
+    repo: &RepoCard,
+    text: &[&'static str],
+    install: &[&'static str],
+    names: &[&'static str],
+    area: Rect,
+    buf: &mut Buffer,
+) {
     let width = area.width as usize;
-    let mut lines = Vec::new();
-    for (repo, text) in [
-        (
-            &p.steamie,
-            "A terminal-native Steam client. Sign in with a QR code, browse your library, chat with friends in \
-             real time, check playtime and achievements, and launch games without a Steam window in the way. \
-             It speaks Steam's own connection-manager protocol, so there is no Web API key and no scraping.",
-        ),
-        (
-            &p.steam_cm_protocol,
-            "The crate underneath steamie, and usable on its own: a Rust implementation of Steam's \
-             connection-manager protocol over WebSocket. Authentication (QR, password, Steam Guard, refresh \
-             tokens), friends and presence, live chat, library and achievement data. Async, on Tokio.",
-        ),
-    ] {
-        lines.push(Line::from(vec![
-            Span::from(repo.name.as_str()).bold().fg(ACCENT),
-            Span::from("   "),
-        ]));
-        if let Some(stats) = card(repo, width).into_iter().next() {
-            lines.last_mut().unwrap().spans.extend(stats.spans);
-        }
-        lines.extend(wrap(&[(text, Style::new())], width, ""));
-        lines.push(Line::default());
+    let mut lines = vec![Line::from(vec![
+        Span::from(repo.name.as_str()).bold().fg(ACCENT),
+        Span::from("   "),
+    ])];
+    let mut card_lines = card(repo, width).into_iter();
+    if let Some(stats) = card_lines.next() {
+        lines[0].spans.extend(stats.spans);
     }
+    lines.extend(card_lines);
+    for paragraph in text {
+        lines.push(Line::default());
+        lines.extend(wrap(&[(*paragraph, Style::new())], width, ""));
+    }
+    lines.push(Line::default());
+    let mut commands = vec![Span::from("$ ").fg(MUTED)];
+    for (i, command) in install.iter().enumerate() {
+        if i > 0 {
+            commands.push(Span::from("  or  ").fg(MUTED));
+        }
+        commands.push(Span::from(*command).fg(Color::Green));
+    }
+    lines.push(Line::from(commands));
+    lines.push(Line::from(links(names)));
     Paragraph::new(lines).render(area, buf);
 }
 

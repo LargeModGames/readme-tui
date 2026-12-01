@@ -63,7 +63,7 @@ few hand-drawn parts. The contribution graph fits two days into each cell: an up
 
 The header (intro, now playing, Discord, badges) and the GitHub strip (stats, languages,
 contributions) are always visible. Only the middle pane switches between What I Do, spotatui,
-steamie and Tech I Use.
+mavi, tidewarp, wgslift and Tech I Use.
 
 ### Data sources
 
