@@ -475,12 +475,14 @@ fn wgslift(p: &Profile, area: Rect, buf: &mut Buffer) {
     project(
         &p.wgslift,
         &[
-            "What lets tidewarp run MilkDrop's pixel shaders on wgpu. Of the 15,895 shaders in a large \
-             MilkDrop preset collection, 15,892 translate to WGSL that both naga and Tint accept, and the 3 \
-             that fail are not valid HLSL. Vertex shaders translate too.",
-            "It follows the Direct3D 9 compiler's rules by default (pow, log, and sqrt take the absolute \
-             value, 0 times infinity is 0) and reflects the uniform buffer, textures, and entry point. The \
-             browser playground translates while you type and validates the WGSL with naga.",
+            "A shader compiler written entirely in Rust: HLSL in, WGSL out, with no C++ toolchain, no DXC or \
+             FXC, and no unsafe code. Its own preprocessor, lexer, and parser feed a type checker that lowers \
+             the shader to a typed IR, and the WGSL writer reports the uniforms, textures, and entry point it \
+             produced.",
+            "Direct3D 9 pixel and vertex shaders (shader models 2 and 3) compile today: 15,892 of the 15,895 \
+             shaders in a large MilkDrop collection come out as WGSL that both naga and Tint accept, and the \
+             other 3 are not valid HLSL. It builds to WebAssembly too, so the browser playground compiles \
+             while you type. Later shader models are next.",
         ],
         &["cargo install wgslift-cli", "cargo add wgslift"],
         area,
